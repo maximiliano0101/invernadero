@@ -25,11 +25,13 @@ export default function App() {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  return session ? <Plantas email={session.user.email} /> : <Login />;
-}
+return session
+  ? <Plantas usuario={session.user.user_metadata?.username || session.user.email} />
+  : <Login />; }
 
 /* ---------- LOGIN ---------- */
 function Login() {
+  const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
@@ -38,7 +40,11 @@ function Login() {
     if (error) Alert.alert('Error', error.message);
   };
   const registrar = async () => {
-    const { error } = await supabase.auth.signUp({ email, password });
+    if (!username.trim()) return Alert.alert('Escribe un nombre de usuario para crear tu cuenta');
+    const { error } = await supabase.auth.signUp({
+      email, password,
+      options: { data: { username: username.trim() } },
+    });
     if (error) Alert.alert('Error', error.message);
     else Alert.alert('Listo', 'Cuenta creada. Ya puedes iniciar sesión.');
   };
@@ -47,10 +53,13 @@ function Login() {
     <SafeAreaView style={s.container}>
       <Text style={s.logo}>🌱</Text>
       <Text style={s.title}>Mi Invernadero</Text>
-      <TextInput style={s.input} placeholder="Correo" autoCapitalize="none"
-        keyboardType="email-address" value={email} onChangeText={setEmail} />
-      <TextInput style={s.input} placeholder="Contraseña (mín. 6)" secureTextEntry
-        value={password} onChangeText={setPassword} />
+      <TextInput style={s.input} placeholderTextColor="#757575"
+        placeholder="Nombre de usuario (solo para crear cuenta)" autoCapitalize="none"
+        value={username} onChangeText={setUsername} />
+      <TextInput style={s.input} placeholderTextColor="#757575" placeholder="Correo"
+        autoCapitalize="none" keyboardType="email-address" value={email} onChangeText={setEmail} />
+      <TextInput style={s.input} placeholderTextColor="#757575" placeholder="Contraseña (mín. 6)"
+        secureTextEntry value={password} onChangeText={setPassword} />
       <TouchableOpacity style={s.btn} onPress={entrar}>
         <Text style={s.btnText}>Iniciar sesión</Text>
       </TouchableOpacity>
@@ -62,7 +71,7 @@ function Login() {
 }
 
 /* ---------- CRUD ---------- */
-function Plantas({ email }) {
+function Plantas({ usuario }) {
   const vacio = { nombre: '', especie: '', cantidad: '', ubicacion: '' };
   const [lista, setLista] = useState([]);
   const [form, setForm] = useState(vacio);
@@ -110,20 +119,21 @@ function Plantas({ email }) {
   return (
     <SafeAreaView style={s.screen}>
       <View style={s.header}>
-        <Text style={s.headerText}>🌿 {email}</Text>
+        <Text style={s.headerText}>🌿 {usuario}</Text>
         <TouchableOpacity onPress={() => supabase.auth.signOut()}>
           <Text style={s.salir}>Salir</Text>
         </TouchableOpacity>
       </View>
 
       <View style={s.card}>
-        <TextInput style={s.input} placeholder="Nombre" value={form.nombre}
-          onChangeText={(t) => setForm({ ...form, nombre: t })} />
-        <TextInput style={s.input} placeholder="Especie" value={form.especie}
+        <TextInput style={s.input} placeholderTextColor="#757575" placeholder="Nombre" value={form.nombre}
+        onChangeText={(t) => setForm({ ...form, nombre: t })} />
+        <TextInput style={s.input} placeholderTextColor="#757575" placeholder
+        ="Especie" value={form.especie}
           onChangeText={(t) => setForm({ ...form, especie: t })} />
-        <TextInput style={s.input} placeholder="Cantidad" keyboardType="numeric"
+        <TextInput style={s.input} placeholderTextColor="#757575" placeholder="Cantidad" keyboardType="numeric"
           value={form.cantidad} onChangeText={(t) => setForm({ ...form, cantidad: t })} />
-        <TextInput style={s.input} placeholder="Ubicación (ej. Sección A)" value={form.ubicacion}
+        <TextInput style={s.input} placeholderTextColor="#757575" placeholder="Ubicación (ej. Sección A)" value={form.ubicacion}
           onChangeText={(t) => setForm({ ...form, ubicacion: t })} />
         <TouchableOpacity style={s.btn} onPress={guardar}>
           <Text style={s.btnText}>{editId ? 'Actualizar planta' : 'Agregar planta'}</Text>
@@ -160,7 +170,7 @@ const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#e8f5e9', paddingTop: StatusBar.currentHeight || 0 },
   logo: { fontSize: 64, textAlign: 'center' },
   title: { fontSize: 28, fontWeight: 'bold', color: verde, textAlign: 'center', marginBottom: 20 },
-  input: { backgroundColor: '#fff', borderRadius: 8, padding: 12, marginBottom: 10, borderWidth: 1, borderColor: '#c8e6c9' },
+  input: { backgroundColor: '#fff', color: '#000', borderRadius: 8, padding: 12, marginBottom: 10, borderWidth: 1, borderColor: '#c8e6c9' },
   btn: { backgroundColor: verde, padding: 14, borderRadius: 8, alignItems: 'center', marginBottom: 8 },
   btnAlt: { backgroundColor: '#66bb6a' },
   btnText: { color: '#fff', fontWeight: 'bold' },

@@ -10,15 +10,24 @@
       "supportsTablet": true
     },
     "android": {
+      "android": {
+        "package": "com.tunombre.invernadero"
+      },
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
+      },
+      "package": "com.maximilianoalegria.miniApp"
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "1631f0d7-4965-452e-a35d-96ea2d7e5234"
+      }
     }
   }
 }
